@@ -6,6 +6,8 @@ license = "MIT"
     modId = "nekoroshop"
     version = "${version}"
     displayName = "Nekoro Shop"
+    logoFile = "assets/nekoroshop/icon.png"
+    logoBlur = false
     authors = "Alolan Xardas"
     description = '''
 A shop with its own money. Buy from and sell to the server shop, and sell to other players on a shared market at your own prices. Operators can change the server shop in game, and the money works with commands, so modpacks can choose how players earn it.

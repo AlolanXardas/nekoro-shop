@@ -8,6 +8,7 @@
     "Alolan Xardas"
   ],
   "license": "MIT",
+  "icon": "assets/nekoroshop/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

@@ -200,7 +200,7 @@ final class ShopDialog {
         buttonsY = cy;
         height = cy + 16 + 7;
         x = left + (imageWidth - WIDTH) / 2;
-        // centred on the shop grid, but never above the window
+        // centered on the shop grid, but never above the window
         y = Math.max(top + 4, top + 54 + (90 - height) / 2);
 
         amountBox = hasAmount() ? box(amountY, amountText, 9, "amount") : null;

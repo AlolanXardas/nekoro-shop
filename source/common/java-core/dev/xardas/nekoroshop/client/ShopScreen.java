@@ -418,7 +418,7 @@ public final class ShopScreen extends AbstractContainerScreen<ShopMenu> {
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
         String balance = shortNumber(ClientShop.balance());
         Payloads.Rules shown = ClientShop.rules();
-        // with the money icon the number is centred in the rest of the box
+        // with the money icon the number is centered in the rest of the box
         int left = shown != null && !shown.currencyIcon().isEmpty() ? 12 : 0;
         graphics.drawString(font, balance, BALANCE_X + left + (BALANCE_W - left - font.width(balance)) / 2, TOP_ROW_Y + 3, 0x404040, false);
         graphics.drawString(font, "-", 94 - font.width("-") / 2, TOP_ROW_Y + 3, 0x404040, false);
