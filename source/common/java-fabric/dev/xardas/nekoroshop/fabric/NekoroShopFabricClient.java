@@ -12,10 +12,13 @@ import dev.xardas.nekoroshop.client.ShopScreen;
 public final class NekoroShopFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        dev.xardas.nekoroshop.api.ShopClientApi.register();
         MenuScreens.register(NekoroShop.MENU.get(), ShopScreen::new);
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Rules.TYPE, (payload, context) -> ClientShop.onRules(payload));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Balance.TYPE, (payload, context) -> ClientShop.onBalance(payload));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Market.TYPE, (payload, context) -> ClientShop.onMarket(payload));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Notice.TYPE, (payload, context) -> ClientShop.onNotice(payload));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.Status.TYPE, (payload, context) -> ClientShop.onStatus(payload));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientShop.reset());
     }
 }

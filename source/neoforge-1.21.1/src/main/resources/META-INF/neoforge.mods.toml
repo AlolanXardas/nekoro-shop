@@ -13,6 +13,9 @@ license = "MIT"
 A shop with its own money. Buy from and sell to the server shop, and sell to other players on a shared market at your own prices. Operators can change the server shop in game, and the money works with commands, so modpacks can choose how players earn it.
 '''
 
+[[mixins]]
+    config = "nekoroshop.mixins.json"
+
 [[dependencies.nekoroshop]]
     modId = "neoforge"
     type = "required"
@@ -24,5 +27,12 @@ A shop with its own money. Buy from and sell to the server shop, and sell to oth
     modId = "minecraft"
     type = "required"
     versionRange = "[1.21.1,1.22)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.nekoroshop]]
+    modId = "nekorolibrary"
+    type = "required"
+    versionRange = "[1,)"
     ordering = "NONE"
     side = "BOTH"

@@ -8,6 +8,11 @@
   "start_balance": 0,
   // /balance and /pay for every player (/nekoroshop for operators is always there)
   "player_commands": true,
+  // How players open the shop: from the Nekoro menus (the dot in the inventory), with the Shop Table block,
+  // and with the Shop Catalog item. The block and the item have no recipe and do nothing while they are off.
+  "open_from_menu": true,
+  "shop_table": false,
+  "shop_catalog": false,
   // What the server sells (Buy) and buys (Sell) is in server_shop.json. Operators can change it in game with
   // the Edit button, or in the file: "item", optional "components", "price" per piece, and optional limits of
   // pieces per day: "daily_limit" for each player and "server_daily_limit" for all players together (0 = none).

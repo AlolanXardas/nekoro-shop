@@ -154,6 +154,34 @@ public final class Payloads {
         }
     }
 
+    /** Client -> server: open the shop window from the Nekoro menus (allowed by shop.json "open_from_menu"). */
+    public record OpenShop() implements CustomPacketPayload {
+        public static final Type<OpenShop> TYPE = new Type<>(NekoroShop.id("open"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenShop> STREAM_CODEC = StreamCodec.unit(new OpenShop());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Server -> client, at login and when the market changes: whether the menus open the shop, and the time left
+     * (milliseconds when sent; 0 or less = ran out) of the player's own offers that expire, for the inventory dot.
+     */
+    public record Status(boolean menu, List<Long> ownRemaining) implements CustomPacketPayload {
+        public static final Type<Status> TYPE = new Type<>(NekoroShop.id("status"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Status> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, Status::menu,
+                ByteBufCodecs.VAR_LONG.apply(ByteBufCodecs.list()), Status::ownRemaining,
+                Status::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     /**
      * Client -> server: one action in the shop. target is an index in the server shop, an offer id or an inventory
      * slot, depending on the action; item is what the client saw there, checked by the server. limit and serverLimit

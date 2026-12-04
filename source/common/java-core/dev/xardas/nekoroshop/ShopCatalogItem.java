@@ -19,6 +19,12 @@ public final class ShopCatalogItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (!ShopConfig.shopCatalog) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable("nekoroshop.chat.off"), true);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.openMenu(new SimpleMenuProvider((id, inventory, p) ->
                     new ShopMenu(id, inventory, ContainerLevelAccess.NULL), ShopTableBlock.TITLE));

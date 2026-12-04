@@ -41,6 +41,10 @@ public final class ShopTableBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!ShopConfig.shopTable) {
+            if (player instanceof ServerPlayer serverPlayer) serverPlayer.displayClientMessage(Component.translatable("nekoroshop.chat.off"), true);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.openMenu(state.getMenuProvider(level, pos));
             // after the window, so the client already has it when the shop arrives

@@ -45,15 +45,20 @@ public final class NekoroShopFabric implements ModInitializer {
                     .title(Component.translatable(NekoroTab.TITLE)).icon(NekoroTab::icon).build());
         }
         ItemGroupEvents.modifyEntriesEvent(NekoroTab.KEY).register(entries -> {
-            entries.accept(item);
-            entries.accept(catalog);
+            // only what shop.json has on
+            if (ShopConfig.shopTable) entries.accept(item);
+            if (ShopConfig.shopCatalog) entries.accept(catalog);
         });
 
         PayloadTypeRegistry.playS2C().register(Payloads.Rules.TYPE, Payloads.Rules.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(Payloads.Balance.TYPE, Payloads.Balance.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(Payloads.Market.TYPE, Payloads.Market.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(Payloads.Notice.TYPE, Payloads.Notice.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(Payloads.Status.TYPE, Payloads.Status.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(Payloads.Trade.TYPE, Payloads.Trade.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(Payloads.OpenShop.TYPE, Payloads.OpenShop.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.OpenShop.TYPE,
+                (payload, context) -> context.server().execute(() -> ShopService.openFromMenu(context.player())));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.Trade.TYPE,
                 (payload, context) -> context.server().execute(() -> ShopService.handle(context.player(), payload)));
 

@@ -1,5 +1,7 @@
 package dev.xardas.nekoroshop.client;
 
+import dev.xardas.nekorolibrary.client.FlatButton;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,7 +11,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,7 +30,7 @@ final class ShopDialog {
     enum Kind { BUY, SELL, BUY_OFFER, NEW_OFFER, EDIT_OFFER, EXPIRED, ADD, EDIT }
 
     static final int WIDTH = 176;
-    private static final int TEXT = 0x404040, RED = 0xC02020, LABEL_W = 60;
+    private static final int TEXT = 0xE0E0E0, RED = 0xFF6060, LABEL_W = 60;
     private static final long MAX_AMOUNT = 1_000_000_000L;
 
     private final ShopScreen screen;
@@ -44,8 +45,8 @@ final class ShopDialog {
     private String amountText = "1", priceText = "", limitText = "0", serverLimitText = "0";
     private EditBox amountBox, priceBox, limitBox, serverLimitBox;
     private final List<EditBox> boxes = new ArrayList<>();
-    private final List<Button> buttons = new ArrayList<>();
-    private Button primary, takeButton, saveButton;
+    private final List<FlatButton> buttons = new ArrayList<>();
+    private FlatButton primary, takeButton, saveButton;
     int x, y, height;
     private int infoY, amountY, quickY, priceY, limitY, serverLimitY, totalY, reasonY, buttonsY;
 
@@ -167,8 +168,8 @@ final class ShopDialog {
         return ShopService.format(value) + (rules == null ? "" : " " + rules.currencyShort());
     }
 
-    /** Builds the widgets for the current window position; called again when the game window is resized. */
-    void layout(int left, int top, int imageWidth) {
+    /** Builds the widgets, centered in the given area; called again when the game window is resized. */
+    void layout(int left, int top, int areaWidth, int areaHeight) {
         if (!boxes.isEmpty()) save();
         boxes.clear();
         buttons.clear();
@@ -199,9 +200,8 @@ final class ShopDialog {
         cy += 11;
         buttonsY = cy;
         height = cy + 16 + 7;
-        x = left + (imageWidth - WIDTH) / 2;
-        // centered on the shop grid, but never above the window
-        y = Math.max(top + 4, top + 54 + (90 - height) / 2);
+        x = left + (areaWidth - WIDTH) / 2;
+        y = Math.max(top, top + (areaHeight - height) / 2);
 
         amountBox = hasAmount() ? box(amountY, amountText, 9, "amount") : null;
         priceBox = hasPrice() ? box(priceY, priceText, 13, "price.hint") : null;
@@ -213,11 +213,10 @@ final class ShopDialog {
             for (int i = 0; i < 4; i++) {
                 int value = i < 3 ? quick[i] : -1;
                 Component label = i < 3 ? Component.literal(Integer.toString(value)) : t("max");
-                buttons.add(Button.builder(label, b -> setAmount(value < 0 ? max() : value))
-                        .bounds(x + 8 + i * (bw + 3), y + quickY, bw, 14).build());
+                buttons.add(new FlatButton(x + 8 + i * (bw + 3), y + quickY, bw, 14, label, b -> setAmount(value < 0 ? max() : value)));
             }
         }
-        List<Button> row = new ArrayList<>();
+        List<FlatButton> row = new ArrayList<>();
         switch (kind) {
             case BUY, BUY_OFFER -> row.add(primary = button("buy", this::confirm));
             case SELL -> row.add(primary = button("sell", this::confirm));
@@ -239,7 +238,7 @@ final class ShopDialog {
         }
         int bw = (WIDTH - 16 - (row.size() - 1) * 4) / row.size();
         for (int i = 0; i < row.size(); i++) {
-            Button b = row.get(i);
+            FlatButton b = row.get(i);
             b.setX(x + 8 + i * (bw + 4));
             b.setY(y + buttonsY);
             b.setWidth(bw);
@@ -249,8 +248,8 @@ final class ShopDialog {
         focus(priceFirst ? priceBox : amountBox);
     }
 
-    private Button button(String name, Runnable action) {
-        return Button.builder(t("button." + name), b -> action.run()).bounds(0, 0, 40, 16).build();
+    private FlatButton button(String name, Runnable action) {
+        return new FlatButton(0, 0, 40, 16, t("button." + name), b -> action.run());
     }
 
     private EditBox box(int rowY, String value, int maxLength, String hint) {
@@ -429,7 +428,7 @@ final class ShopDialog {
     void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         update();
         Font font = font();
-        ShopScreen.panel(graphics, x, y, WIDTH, height);
+        FlatButton.box(graphics, FlatButton.DIALOG, x, y, WIDTH, height);
         graphics.renderItem(stack, x + 8, y + 7);
         String name = font.plainSubstrByWidth(stack.getHoverName().getString(), WIDTH - 36);
         graphics.drawString(font, name, x + 28, y + 11, TEXT, false);
@@ -451,7 +450,7 @@ final class ShopDialog {
             graphics.drawString(font, r, x + (WIDTH - font.width(r)) / 2, y + reasonY, RED, false);
         }
         for (EditBox box : boxes) box.render(graphics, mouseX, mouseY, partialTick);
-        for (Button button : buttons) button.render(graphics, mouseX, mouseY, partialTick);
+        for (FlatButton button : buttons) button.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private void field(GuiGraphics graphics, int rowY, String label) {
@@ -472,7 +471,7 @@ final class ShopDialog {
                 return true;
             }
         }
-        for (Button b : buttons) {
+        for (FlatButton b : buttons) {
             if (b.mouseClicked(mouseX, mouseY, button)) return true;
         }
         return true;

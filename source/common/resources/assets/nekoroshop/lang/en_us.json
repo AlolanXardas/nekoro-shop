@@ -107,5 +107,7 @@
   "gui.nekoroshop.tooltip.stock": "Stock: %s",
   "gui.nekoroshop.total": "Total: %s",
   "item.nekoroshop.nekoro_icon": "Nekoro",
-  "gui.nekoroshop.category.all": "All"
+  "gui.nekoroshop.category.all": "All",
+  "nekoroshop.chat.off": "This is turned off on this server. Open the shop from the menu in your inventory.",
+  "gui.nekoroshop.dot.expired": "Shop: %s offers ran out"
 }

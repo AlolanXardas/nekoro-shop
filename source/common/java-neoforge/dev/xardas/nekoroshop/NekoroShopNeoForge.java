@@ -52,8 +52,9 @@ public final class NekoroShopNeoForge {
         }));
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey() == NekoroTab.KEY) {
-                event.accept(NekoroShop.ITEM.get());
-                event.accept(NekoroShop.CATALOG.get());
+                // only what shop.json has on
+                if (ShopConfig.shopTable) event.accept(NekoroShop.ITEM.get());
+                if (ShopConfig.shopCatalog) event.accept(NekoroShop.CATALOG.get());
             }
         });
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1")
@@ -65,6 +66,12 @@ public final class NekoroShopNeoForge {
                         (Payloads.Market payload, IPayloadContext context) -> context.enqueueWork(() -> ClientShop.onMarket(payload)))
                 .playToClient(Payloads.Notice.TYPE, Payloads.Notice.STREAM_CODEC,
                         (Payloads.Notice payload, IPayloadContext context) -> context.enqueueWork(() -> ClientShop.onNotice(payload)))
+                .playToClient(Payloads.Status.TYPE, Payloads.Status.STREAM_CODEC,
+                        (Payloads.Status payload, IPayloadContext context) -> context.enqueueWork(() -> ClientShop.onStatus(payload)))
+                .playToServer(Payloads.OpenShop.TYPE, Payloads.OpenShop.STREAM_CODEC,
+                        (Payloads.OpenShop payload, IPayloadContext context) -> context.enqueueWork(() -> {
+                            if (context.player() instanceof ServerPlayer player) ShopService.openFromMenu(player);
+                        }))
                 .playToServer(Payloads.Trade.TYPE, Payloads.Trade.STREAM_CODEC,
                         (Payloads.Trade payload, IPayloadContext context) -> context.enqueueWork(() -> {
                             if (context.player() instanceof ServerPlayer player) ShopService.handle(player, payload);

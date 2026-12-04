@@ -49,6 +49,8 @@ public final class ShopConfig {
     public static ResourceLocation currencyIcon;
     public static long startBalance;
     public static boolean playerCommands = true;
+    /** How players open the shop: the Nekoro menus (the inventory dot), the Shop Table block, the Shop Catalog item. */
+    public static boolean openFromMenu = true, shopTable, shopCatalog;
     public static boolean marketEnabled = true;
     public static int taxPercent;
     public static int maxOffers = 54;
@@ -92,6 +94,9 @@ public final class ShopConfig {
         currencyIcon = icon.isEmpty() ? null : ResourceLocation.tryParse(icon);
         startBalance = Math.max(0, JsonFile.number(o, "start_balance", 0));
         playerCommands = JsonFile.bool(o, "player_commands", true);
+        openFromMenu = JsonFile.bool(o, "open_from_menu", true);
+        shopTable = JsonFile.bool(o, "shop_table", false);
+        shopCatalog = JsonFile.bool(o, "shop_catalog", false);
         JsonObject market = JsonFile.obj(o, "market");
         marketEnabled = JsonFile.bool(market, "enabled", true);
         taxPercent = Math.max(0, Math.min(100, JsonFile.integer(market, "tax_percent", 0)));
@@ -222,6 +227,11 @@ public final class ShopConfig {
               "start_balance": 0,
               // /balance and /pay for every player (/nekoroshop for operators is always there)
               "player_commands": true,
+              // How players open the shop: from the Nekoro menus (the dot in the inventory), with the Shop Table block,
+              // and with the Shop Catalog item. The block and the item have no recipe and do nothing while they are off.
+              "open_from_menu": true,
+              "shop_table": false,
+              "shop_catalog": false,
               // What the server sells (Buy) and buys (Sell) is in server_shop.json. Operators can change it in game with
               // the Edit button, or in the file: "item", optional "components", "price" per piece, and optional limits of
               // pieces per day: "daily_limit" for each player and "server_daily_limit" for all players together (0 = none).

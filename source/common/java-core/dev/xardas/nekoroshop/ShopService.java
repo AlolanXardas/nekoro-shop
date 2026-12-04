@@ -57,6 +57,28 @@ public final class ShopService {
         if (earned > 0) player.sendSystemMessage(Component.translatable(key("chat.offline"), money(earned)));
         int expired = data.expiredCount(player.getUUID(), now());
         if (expired > 0) player.sendSystemMessage(Component.translatable(key("chat.expired"), expired));
+        sendStatus(player);
+    }
+
+    /** The Nekoro menus' Shop button: the same window as the Shop Table, when shop.json allows it. */
+    public static void openFromMenu(ServerPlayer player) {
+        if (!ShopConfig.openFromMenu || player.isSpectator()) return;
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) ->
+                new ShopMenu(id, inventory, net.minecraft.world.inventory.ContainerLevelAccess.NULL), ShopTableBlock.TITLE));
+        onOpen(player);
+    }
+
+    /** Whether the menus open the shop, and when the player's own offers run out (for the inventory dot). */
+    public static void sendStatus(ServerPlayer player) {
+        ShopData data = ShopData.get(player.server);
+        List<Long> own = new ArrayList<>();
+        long now = now();
+        if (ShopConfig.marketEnabled) {
+            for (ShopData.Offer o : data.offers) {
+                if (o.seller.equals(player.getUUID()) && o.expires > 0) own.add(Math.max(0, o.expires - now));
+            }
+        }
+        Platform.INSTANCE.sendToPlayer(player, new Payloads.Status(ShopConfig.openFromMenu, own));
     }
 
     public static void onOpen(ServerPlayer player) {
@@ -135,6 +157,8 @@ public final class ShopService {
             if (shop) sendRules(p);
             if (market) sendMarket(p);
         }
+        // sellers outside the shop see on their inventory dot when their offers run out
+        if (market) for (ServerPlayer p : server.getPlayerList().getPlayers()) sendStatus(p);
     }
 
     /** After the config was reloaded. */

@@ -22,6 +22,8 @@ repositories {
 
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
+    // Nekoro Library (required): built locally, see Mods\Nekoro Library
+    compileOnly files("../../../Nekoro Library/release/1/Nekoro-L-1-NeoForge-1.21.1.jar")
 }
 
 processResources {

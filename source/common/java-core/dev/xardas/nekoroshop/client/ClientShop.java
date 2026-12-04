@@ -24,6 +24,11 @@ public final class ClientShop {
     private static List<Boolean> everything = List.of();
     private static ItemFilter blocked = ItemFilter.NONE;
 
+    // what the server said about the Nekoro menus (Payloads.Status)
+    private static boolean menuOn;
+    private static List<Long> ownRemaining = List.of();
+    private static long statusTime;
+
     private static Component notice;
     private static boolean noticeOk;
     private static long noticeUntil;
@@ -41,6 +46,35 @@ public final class ClientShop {
         blocked = ItemFilter.of(payload.blocked());
         version++;
         rulesVersion++;
+    }
+
+    public static void onStatus(Payloads.Status payload) {
+        menuOn = payload.menu();
+        ownRemaining = List.copyOf(payload.ownRemaining());
+        statusTime = System.currentTimeMillis();
+    }
+
+    /** Leaving a server: the next one tells again. */
+    public static void reset() {
+        menuOn = false;
+        ownRemaining = List.of();
+    }
+
+    public static boolean menuOn() {
+        return menuOn;
+    }
+
+    /** How many of the player's own offers ran out (they wait in My Shop to be taken back). */
+    public static int expiredOwn() {
+        long passed = System.currentTimeMillis() - statusTime;
+        int count = 0;
+        for (long left : ownRemaining) if (left - passed <= 0) count++;
+        return count;
+    }
+
+    /** Asks the server to open the shop window (from the Nekoro menus). */
+    public static void requestOpen() {
+        ClientPlatform.INSTANCE.sendToServer(new Payloads.OpenShop());
     }
 
     public static void onBalance(Payloads.Balance payload) {

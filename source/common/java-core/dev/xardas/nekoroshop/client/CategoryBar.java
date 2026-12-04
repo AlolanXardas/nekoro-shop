@@ -1,5 +1,7 @@
 package dev.xardas.nekoroshop.client;
 
+import dev.xardas.nekorolibrary.client.FlatButton;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -9,7 +11,6 @@ import java.util.function.Predicate;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -34,13 +35,9 @@ final class CategoryBar {
         }
     }
 
-    /** Positions inside the window: the row, the left arrow, the first button and the right arrow. */
-    static final int Y = 34, LEFT_X = 59, FIRST_X = 77, RIGHT_X = 225, SIZE = 18, SLOTS = 8, ARROW_W = 14;
+    /** The row's height, and the width of the arrows at both ends. */
+    static final int SIZE = 18, ARROW_W = 14;
     private static final String ALL = "all";
-    private static final ResourceLocation BUTTON = ResourceLocation.withDefaultNamespace("widget/button");
-    private static final ResourceLocation HIGHLIGHTED = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
-    /** The selected category looks pressed. */
-    private static final ResourceLocation PRESSED = ResourceLocation.withDefaultNamespace("widget/button_disabled");
 
     // kept while the game runs, also when a category is empty for a moment (e.g. in another part of the shop)
     private static String selected = ALL;
@@ -49,8 +46,9 @@ final class CategoryBar {
     private final Category all;
     private final List<Category> categories = new ArrayList<>();
     private final List<Category> visible = new ArrayList<>();
-    private int left, top;
-    private Button prev, next;
+    /** The row: from left, width wide; the buttons start at first and as many fit as slots. */
+    private int left, top, width, first, slots = 1;
+    private FlatButton prev, next;
     /** Called when the selected category changes (the screen scrolls its grid back to the top). */
     private Runnable onSelect = () -> { };
 
@@ -105,12 +103,15 @@ final class CategoryBar {
         return out;
     }
 
-    /** Creates the arrows; add returns the button after adding it to the screen. */
-    void init(int left, int top, java.util.function.UnaryOperator<Button> add) {
+    /** Creates the arrows for a row at (left, top), width wide; add returns the button after adding it to the screen. */
+    void init(int left, int top, int width, java.util.function.UnaryOperator<FlatButton> add) {
         this.left = left;
         this.top = top;
-        prev = add.apply(Button.builder(Component.literal("<"), b -> step(-1)).bounds(left + LEFT_X, top + Y, ARROW_W, SIZE).build());
-        next = add.apply(Button.builder(Component.literal(">"), b -> step(1)).bounds(left + RIGHT_X, top + Y, ARROW_W, SIZE).build());
+        this.width = width;
+        slots = Math.max(1, (width - 2 * ARROW_W - 4) / SIZE);
+        first = left + (width - slots * SIZE) / 2;
+        prev = add.apply(new FlatButton(left, top, ARROW_W, SIZE, Component.literal("<"), b -> step(-1)));
+        next = add.apply(new FlatButton(left + width - ARROW_W, top, ARROW_W, SIZE, Component.literal(">"), b -> step(1)));
         updateArrows();
     }
 
@@ -120,7 +121,7 @@ final class CategoryBar {
         for (Category c : categories) {
             if (c == all || items.stream().anyMatch(c.test())) visible.add(c);
         }
-        offset = visible.size() > SLOTS ? Math.floorMod(offset, visible.size()) : 0;
+        offset = visible.size() > slots ? Math.floorMod(offset, visible.size()) : 0;
         updateArrows();
     }
 
@@ -141,15 +142,15 @@ final class CategoryBar {
         int at = visible.indexOf(current());
         int index = Math.floorMod(at + by, visible.size());
         selected = visible.get(index).key();
-        if (visible.size() > SLOTS) {
+        if (visible.size() > slots) {
             int shown = Math.floorMod(index - offset, visible.size());
-            if (shown >= SLOTS) offset = by > 0 ? Math.floorMod(index - SLOTS + 1, visible.size()) : index;
+            if (shown >= slots) offset = by > 0 ? Math.floorMod(index - slots + 1, visible.size()) : index;
         }
         onSelect.run();
     }
 
     private void move(int by) {
-        if (visible.size() > SLOTS) offset = Math.floorMod(offset + by, visible.size());
+        if (visible.size() > slots) offset = Math.floorMod(offset + by, visible.size());
         updateArrows();
     }
 
@@ -170,20 +171,20 @@ final class CategoryBar {
     }
 
     private int at(double mouseX, double mouseY) {
-        if (mouseY < top + Y || mouseY >= top + Y + SIZE) return -1;
-        int i = (int) Math.floor((mouseX - left - FIRST_X) / SIZE);
-        if (mouseX < left + FIRST_X || i < 0 || i >= Math.min(SLOTS, visible.size())) return -1;
+        if (mouseY < top || mouseY >= top + SIZE) return -1;
+        int i = (int) Math.floor((mouseX - first) / SIZE);
+        if (mouseX < first || i < 0 || i >= Math.min(slots, visible.size())) return -1;
         return (offset + i) % visible.size();
     }
 
     void render(GuiGraphics graphics, int mouseX, int mouseY) {
         Category current = current();
         int hovered = at(mouseX, mouseY);
-        for (int i = 0; i < Math.min(SLOTS, visible.size()); i++) {
+        for (int i = 0; i < Math.min(slots, visible.size()); i++) {
             int index = (offset + i) % visible.size();
             Category c = visible.get(index);
-            int x = left + FIRST_X + i * SIZE, y = top + Y;
-            graphics.blitSprite(c == current ? PRESSED : index == hovered ? HIGHLIGHTED : BUTTON, x, y, SIZE, SIZE);
+            int x = first + i * SIZE, y = top;
+            FlatButton.box(graphics, c == current ? FlatButton.BUTTON_SELECTED : index == hovered ? FlatButton.BUTTON_HIGHLIGHTED : FlatButton.BUTTON, x, y, SIZE, SIZE);
             if (c.picture() != null) graphics.blit(c.picture(), x + 1, y + 1, 0, 0, 16, 16, 16, 16);
             else graphics.renderItem(c.icon(), x + 1, y + 1);
         }
@@ -205,7 +206,7 @@ final class CategoryBar {
 
     /** The mouse wheel over the row moves through the categories. */
     boolean scroll(double mouseX, double mouseY, double amount) {
-        if (mouseY < top + Y || mouseY >= top + Y + SIZE || mouseX < left + LEFT_X || mouseX >= left + RIGHT_X + ARROW_W) return false;
+        if (mouseY < top || mouseY >= top + SIZE || mouseX < left || mouseX >= left + width) return false;
         move(amount > 0 ? -1 : 1);
         return true;
     }
